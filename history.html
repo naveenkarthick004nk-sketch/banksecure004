@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access History | BankSecure</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        .header h1 i {
+            color: #1a3a8f;
+            margin-right: 10px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #1a3a8f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-group input, .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: #1a3a8f;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2d4fc5;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+
+        .history-table {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 15px;
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #1a1a2e;
+            border-bottom: 2px solid #e9ecef;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background-color: rgba(40, 167, 69, 0.1); color: #28a745; }
+        .badge-warning { background-color: rgba(255, 193, 7, 0.1); color: #856404; }
+        .badge-danger { background-color: rgba(220, 53, 69, 0.1); color: #dc3545; }
+        .badge-info { background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .pagination-btn {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .pagination-btn.active {
+            background: #1a3a8f;
+            color: white;
+            border-color: #1a3a8f;
+        }
+
+        .back-btn {
+            margin-top: 20px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .no-data i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .filter-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .user-info {
+                align-self: flex-end;
+            }
+        }
+
+        .stats-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-history"></i> Access History (Last 30 Records)</h1>
+            <div class="user-info">
+                <div>
+                    <div style="font-weight: 600;">{{ username }}</div>
+                    <div style="font-size: 12px; color: #6c757d;">Administrator</div>
+                </div>
+                <div class="user-avatar">AD</div>
+            </div>
+        </div>
+
+        <div class="stats-box">
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="stat-value">{{ history_data|length }}</div>
+                    <div class="stat-label">Total Records</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ history_data|selectattr('status', 'equalto', 'Success')|list|length }}</div>
+                    <div class="stat-label">Successful Access</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ history_data|selectattr('emp_id', 'match', '^Unknown')|list|length }}</div>
+                    <div class="stat-label">Unknown Persons</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ history_data|selectattr('emotion', 'in', ['Angry', 'Sad'])|list|length }}</div>
+                    <div class="stat-label">Abnormal Emotions</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <form method="get" action="/history">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label>Start Date</label>
+                        <input type="date" name="start_date" value="{{ start_date }}">
+                    </div>
+                    <div class="filter-group">
+                        <label>End Date</label>
+                        <input type="date" name="end_date" value="{{ end_date }}">
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select name="status">
+                            <option value="">All Status</option>
+                            <option value="Success">Success</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                    <div style="align-self: flex-end;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <a href="/history" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="history-table">
+            <div class="table-header">
+                <div>
+                    <strong>Access History</strong>
+                    <span style="font-size: 12px; color: #6c757d; margin-left: 10px;">
+                        Showing {{ history_data|length }} records
+                    </span>
+                </div>
+                <div>
+                    <a href="/export_history" class="btn btn-success" target="_blank">
+                        <i class="fas fa-file-excel"></i> Export to Excel
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-container">
+                {% if history_data %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Employee ID</th>
+                            <th>Face In Time</th>
+                            <th>Face Out Time</th>
+                            <th>Face Reaction</th>
+                            <th>Attempts</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in history_data %}
+                        <tr>
+                            <td>{{ record.date }}</td>
+                            <td>{{ record.time }}</td>
+                            <td><strong>{{ record.emp_id }}</strong></td>
+                            <td>{{ record.face_in_time }}</td>
+                            <td>{{ record.face_out_time or 'N/A' }}</td>
+                            <td>
+                                {% if record.emotion == 'Normal' or record.emotion == 'Happy' %}
+                                <span class="badge badge-success">{{ record.emotion }}</span>
+                                {% elif record.emotion in ['Angry', 'Sad'] %}
+                                <span class="badge badge-danger">{{ record.emotion }}</span>
+                                {% elif record.emotion == 'N/A' %}
+                                <span class="badge badge-info">{{ record.emotion }}</span>
+                                {% else %}
+                                <span class="badge badge-warning">{{ record.emotion }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ record.attempts }}</td>
+                            <td>
+                                {% if record.status == 'Success' %}
+                                <span class="badge badge-success">{{ record.status }}</span>
+                                {% else %}
+                                <span class="badge badge-danger">{{ record.status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="no-data">
+                    <i class="fas fa-database"></i>
+                    <h3>No History Data Available</h3>
+                    <p>No access records found for the selected filter.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="back-btn">
+            <a href="/dashboard" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BankSecure - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div style="font-size: 48px; color: #3498db; margin-bottom: 10px;">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>BankSecure</h1>
+                <p>Facial Recognition Security System</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">
+                        <i class="fas fa-user"></i> Username
+                    </label>
+                    <input type="text" 
+                           id="username" 
+                           name="username" 
+                           class="form-control" 
+                           placeholder="Enter username" 
+                           required
+                           autofocus>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           class="form-control" 
+                           placeholder="Enter password" 
+                           required>
+                </div>
+                
+                <button type="submit" class="btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            
+            <div id="message" style="
+                margin-top: 20px;
+                padding: 12px;
+                border-radius: 8px;
+                text-align: center;
+                display: none;
+                font-size: 14px;
+            "></div>
+            
+            <div style="margin-top: 25px; text-align: center; color: #666; font-size: 13px;">
+                <p><strong>Default Credentials:</strong></p>
+                <p>Username: <code>admin</code></p>
+                <p>Password: <code>admin123</code></p>
+                <p style="margin-top: 15px; font-size: 12px;">
+                    <i class="fas fa-info-circle"></i> 
+                    BankSecure v1.0 | Project Delivery System
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const loginBtn = document.getElementById('loginBtn');
+        const messageDiv = document.getElementById('message');
+        
+        // Validation
+        if (!username || !password) {
+            showMessage('Please enter both username and password', 'error');
+            return;
+        }
+        
+        // Show loading
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+        loginBtn.disabled = true;
+        messageDiv.style.display = 'none';
+        
+        try {
+            const formData = new FormData(this);
+            const response = await fetch('/login', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showMessage('Login successful! Redirecting to dashboard...', 'success');
+                
+                // Redirect after 1 second
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, 1000);
+            } else {
+                showMessage(data.message || 'Invalid credentials', 'error');
+            }
+        } catch (error) {
+            showMessage('Network error. Please try again.', 'error');
+        } finally {
+            // Reset button
+            loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+            loginBtn.disabled = false;
+        }
+    });
+    
+    function showMessage(text, type) {
+        const messageDiv = document.getElementById('message');
+        messageDiv.textContent = text;
+        messageDiv.style.display = 'block';
+        
+        if (type === 'success') {
+            messageDiv.style.backgroundColor = '#d1fae5';
+            messageDiv.style.color = '#065f46';
+            messageDiv.style.border = '1px solid #a7f3d0';
+        } else {
+            messageDiv.style.backgroundColor = '#fee2e2';
+            messageDiv.style.color = '#991b1b';
+            messageDiv.style.border = '1px solid #fecaca';
+        }
+    }
+    
+    // Auto-focus username field
+    document.getElementById('username').focus();
+    </script>
+</body>
+</html>
